@@ -9,7 +9,7 @@ const arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 
 const moon='<svg viewBox="0 0 24 24"><path d="M20.6 14A9 9 0 0 1 10 3.4 8.8 8.8 0 1 0 20.6 14Z"/></svg>';
 const sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2m0-16-2 2M6 18l-2 2"/></svg>';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-let state={done:[],size:18,last:0,dark:false},timer,goBack='home';
+let state={done:[],size:18,last:0,dark:false},timer,goBack='home',scrollLast=0,lastBreak=0;
 try{Object.assign(state,JSON.parse(localStorage.getItem('qh-ai-v1')||'{}'))}catch{}
 const notice=s=>{clearTimeout(timer);$('notice').textContent=s;timer=setTimeout(()=>$('notice').textContent='',2400)};
 function save(){try{localStorage.setItem('qh-ai-v1',JSON.stringify(state))}catch{notice('当前浏览器无法持久保存，本次阅读仍可使用。')}}
@@ -21,6 +21,26 @@ function style(){
 }
 $('theme').onclick=()=>{state.dark=!state.dark;style();save()};
 $('textsize').oninput=e=>{state.size=+e.target.value;style();save()};
+const breakPoint=()=>innerWidth<=820?2:innerWidth<=1150?1:0;
+function sideDefault(){
+ const bp=breakPoint();if(bp===lastBreak)return;lastBreak=bp;
+ document.body.classList.toggle('toc-folded',bp===2);
+ document.body.classList.toggle('local-folded',bp>=1);
+ syncToggle();
+}
+function syncToggle(){
+ for(const [id,cls] of [['sideToggleL','toc-folded'],['sideToggleR','local-folded']]){
+  const b=$(id);b.setAttribute('aria-expanded',String(!document.body.classList.contains(cls)));
+ }
+}
+function bindToggle(id,cls){
+ $(id).onclick=()=>{document.body.classList.toggle(cls);syncToggle();
+  const key=cls==='toc-folded'?'全章目录':'本章内容';
+  notice(document.body.classList.contains(cls)?'已折叠'+key:'已展开'+key);
+ };
+}
+bindToggle('sideToggleL','toc-folded');bindToggle('sideToggleR','local-folded');
+addEventListener('resize',sideDefault,{passive:true});
 function fontBox(hide){$('fontbox').hidden=hide;$('font').setAttribute('aria-expanded',String(!hide))}
 $('font').onclick=()=>fontBox(!$('fontbox').hidden);
 document.addEventListener('click',e=>{if(!e.target.closest('#fontbox,#font'))fontBox(true)});
@@ -83,6 +103,8 @@ function files(){
 }
 function render(){
  const [key='',dest]=location.hash.slice(1).split('/'),n=/^ch([1-9]|1[0-4])$/.test(key)?Number(key.slice(2)):0;
+ document.body.classList.toggle('has-reading',!!n);
+ if(n){const bp=breakPoint();document.body.classList.toggle('toc-folded',bp===2);document.body.classList.toggle('local-folded',bp>=1);syncToggle()}
  const cat=n?'home':key==='labs'||key==='refs'?key:key==='files'||extra[key]?'files':'home';
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+cat));
  if(n)app.innerHTML=reader(n);
@@ -99,6 +121,7 @@ function render(){
  const tab=app.querySelector('.toc .active');if(tab)tab.closest('.toc').scrollTop=tab.offsetTop-190;
  const el=dest==='lab'?app.querySelector('.lab'):$('sec'+n+'-'+dest);
  if(el)el.scrollIntoView();else window.scrollTo(0,0);
+ scrollLast=window.scrollY;
  track();
 }
 app.addEventListener('click',e=>{
@@ -116,6 +139,10 @@ app.addEventListener('click',e=>{
 });
 function track(){
  let y=window.scrollY,h=document.documentElement.scrollHeight-innerHeight;
+ const down=y>scrollLast+2,up=y<scrollLast-2;
+ if(down&&y>110){$('mast').classList.add('mast-hidden');document.body.classList.add('mast-hidden')}
+ else if(up||y<60){$('mast').classList.remove('mast-hidden');document.body.classList.remove('mast-hidden')}
+ scrollLast=y;
  $('bar').style.width=(h>0?100*y/h:0)+'%';
  const titles=[...app.querySelectorAll('.readingMain h2')],current=titles.filter(t=>t.getBoundingClientRect().top<=155).pop();
  app.querySelectorAll('.local a').forEach((a,i)=>a.classList.toggle('hot',!!current&&titles[i]===current));
@@ -145,4 +172,4 @@ $('query').onkeydown=e=>{if(e.key==='Escape'){$('find').close();e.preventDefault
 $('hits').onclick=e=>{if(e.target.closest('a'))$('find').close()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fontBox(true);if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('search').click()}});
 document.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')?.startsWith('#')&&a.hash===location.hash){e.preventDefault();render()}});
-addEventListener('scroll',track,{passive:true});addEventListener('hashchange',render);style();render();
+addEventListener('scroll',track,{passive:true});addEventListener('hashchange',render);style();sideDefault();render();
