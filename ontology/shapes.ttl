@@ -1,0 +1,21 @@
+# 第 7 章的两张检查单。此图与待检的数据图分开加载。
+# 本例使用原始数据图，不额外启用值域推理。
+@prefix ex: <https://example.org/qh/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:SectionShape a sh:NodeShape ;
+    sh:targetClass ex:Section ;
+    sh:property [
+        sh:path ex:direction ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:in ( "上行" "下行" )
+    ] .
+
+ex:CounterShape a sh:NodeShape ;
+    sh:targetClass ex:Counter ;
+    sh:property [
+        sh:path ex:onSection ;
+        sh:minCount 1 ;
+        sh:class ex:Section
+    ] .

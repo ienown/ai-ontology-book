@@ -1,0 +1,37 @@
+{
+  "version": "QH-教学-1.0",
+  "reference_day": "2026-01-01",
+  "relations": [
+    ["定向路段", "有代表出口", "出口站", "section.station_id → site.site_id"],
+    ["定向路段", "有代表断面", "断面", "section.detector_id → site.site_id"],
+    ["定向路段", "引用气象观测", "气象站", "section.weather_id → weather.weather_id"],
+    ["定向路段", "关联模拟预警", "预警", "section.weather_id → warning.weather_id，另作有效时间交集"],
+    ["定向路段", "包含", "资产", "section.section_id → asset.section_id"],
+    ["资产", "发生", "病害", "asset.asset_id → defect.asset_id"],
+    ["病害", "被记录为", "巡查记录", "defect.defect_id → inspection.defect_id"],
+    ["工单", "可处理", "病害", "work_order.defect_id → defect.defect_id"],
+    ["工单", "发生在", "定向路段", "work_order.section_id → section.section_id"],
+    ["运营事件", "影响", "定向路段", "incident.section_id → section.section_id"],
+    ["出口分时汇总", "属于", "定向路段", "toll.section_id → section.section_id"],
+    ["断面分时汇总", "属于", "定向路段", "flow.section_id → section.section_id"],
+    ["清分日账", "归属", "定向路段", "settlement.section_id → section.section_id"]
+  ],
+  "metrics": {
+    "flow": {"title":"断面流量","aliases":["断面车流量","断面交通量","断面通过量"],"source":"flow","unit":"辆次","definition":"每15分钟小客车数加货车数。同车经过多处会产生多次观测。","vehicle":true},
+    "exit": {"title":"出口车次","aliases":["出口流量","出口通行量","出口车流量","出口通行车次"],"source":"toll","unit":"辆次","definition":"按出口时间累计通行车次，含免收通行费的车辆。","vehicle":true},
+    "paid": {"title":"通行费实收","aliases":["实收通行费","实收金额","出口实收"],"source":"toll","unit":"元","definition":"按出口时间累计当时实扣金额，不抵扣后续退款。金额先按分求和。","vehicle":true,"restricted":true},
+    "free": {"title":"免费车次","aliases":["减免车次","免收车次"],"source":"toll","unit":"辆次","definition":"出口记录中免收的通行车次，已包含在出口车次内。","vehicle":true},
+    "net": {"title":"清分净额","aliases":["业主清分净额"],"source":"settlement","unit":"元","definition":"按记账日汇总归属本公司的清分份额减退费。与通行日及财务收入确认日期可能不同。","restricted":true},
+    "jobs": {"title":"工单数","aliases":["工单量","新建工单","工单数量"],"source":"work_order","unit":"单","definition":"按建单时点统计工单，一张单只计一次。"},
+    "done": {"title":"工单完成率","aliases":["工单办结率"],"source":"work_order","unit":"%","definition":"期间建单且在期末前完结的单数 ÷ 期间建单数 × 100。无新单时不定义比率。"},
+    "damage": {"title":"病害数","aliases":["新增病害","病害数量"],"source":"defect","unit":"处","definition":"按资产归属和首次发现时点计唯一病害，不按复核记录累计。"},
+    "events": {"title":"事件数","aliases":["运营事件","事件数量"],"source":"incident","unit":"起","definition":"统计开始时点落在查询范围内的运营事件，包含设备故障。"},
+    "faults": {"title":"设备故障数","aliases":["设备故障次数"],"source":"incident","unit":"起","definition":"按发生时点统计设备故障事件。"},
+    "failure_rate": {"title":"设备故障率","aliases":["故障设备占比"],"source":"asset + incident","unit":"%","definition":"本期发生故障的不同设备数 ÷ 在册设备数 × 100，设备仅含通信、照明。"},
+    "warnings": {"title":"预警数","aliases":["预警条数","预警次数"],"source":"warning","unit":"条","definition":"与查询时段相交的唯一预警编号数。多个方向引用相同预警时只计一次。"},
+    "wind": {"title":"最大风速","aliases":["最高风速"],"source":"weather","unit":"米/秒","definition":"关联站点的小时样本中记录的最大风速，非极大瞬时风速。"},
+    "temp": {"title":"最低路温","aliases":["最低路面温度"],"source":"weather","unit":"℃","definition":"取关联站点每小时路面温度最小值。"},
+    "snow": {"title":"降雪量","aliases":["累计降雪"],"source":"weather","unit":"毫米","definition":"同一气象站逐小时降雪水当量累计。不可在站间累加。"},
+    "visibility": {"title":"最低能见度","aliases":["最小能见度"],"source":"weather","unit":"米","definition":"关联站点的小时能见度样本最小值。"}
+  }
+}

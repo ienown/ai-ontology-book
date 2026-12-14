@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 本体应用入门 · 青海收费公路智能问数</title>
+<link rel="stylesheet" href="assets/book.css">
+<link rel="stylesheet" href="assets/responsive.css">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<script defer src="assets/content.js"></script><script defer src="labs/days.js"></script><script defer src="assets/lab.js"></script><script defer src="assets/book.js"></script>
+</head>
+<body>
+<header id="mast">
+<div class="wrap toolbar">
+<a href="#home" class="brand"><img src="assets/icon.svg" width="34" height="34" alt="">本体与智能问数</a>
+<nav aria-label="全书导航"><a href="#home">学习目录</a><a href="#labs">交互实验</a><a href="#files">项目资料</a><a href="#refs">扩展阅读</a></nav>
+<div class="access">
+<button id="search" aria-label="搜索全书" title="搜索全书 (Ctrl K)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 5 5"/></svg><span>搜索全书</span><kbd>Ctrl K</kbd></button>
+<button id="font" aria-label="字号和打印设置" title="字号和打印设置" aria-expanded="false">Aa</button>
+<button id="theme" aria-label="切换深浅模式" title="切换深浅模式"></button>
+</div>
+<div id="fontbox" hidden><label for="textsize">正文字号 <output id="fontsize"></output></label><input id="textsize" type="range" min="15" max="24" step="1"><button id="print">打印当前页</button><button id="printall">打印全书与答案</button></div>
+</div>
+<div id="bar"></div>
+</header>
+<main id="app" tabindex="-1"><noscript>请启用浏览器的 JavaScript，或使用文本编辑器打开 chapters 中的 Markdown 原稿。</noscript></main>
+<dialog id="find"><form method="dialog"><input type="search" id="query" aria-label="搜索章节、术语和实验" placeholder="试试“清分”“断面”或“OWL”"><button>关闭</button></form><div id="hits"></div></dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>

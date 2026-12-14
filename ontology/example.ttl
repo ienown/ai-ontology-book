@@ -1,0 +1,24 @@
+# 教学虚构。第 6 章的 11 条三元组，加上最后两条收费站说明。
+# 编号和名称仅用于示范，文件不含通行流水、个人信息或真实客户数据。
+@prefix ex:   <https://example.org/qh/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Station a rdfs:Class .
+ex:Section a rdfs:Class .
+ex:Counter rdfs:subClassOf ex:Station .
+ex:WeatherStation rdfs:subClassOf ex:Station .
+
+# D01 为青岚上行断面，W01 为青岚气象站。
+ex:D01 a ex:Counter ;
+    ex:onSection ex:S01 .
+ex:W01 a ex:WeatherStation .
+
+# S01、S02 分别代表 G6 青岚段上行和下行。
+ex:S01 a ex:Section ;
+    ex:direction "上行" .
+ex:S02 a ex:Section ;
+    ex:direction "下行" .
+
+# 扩展名录中的 T01 是青岚收费站。
+ex:TollStation rdfs:subClassOf ex:Station .
+ex:T01 a ex:TollStation .

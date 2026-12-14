@@ -1,0 +1,20 @@
+# 第 7 章的不合格对照图。Turtle 语法正确，数据中有意保留三处问题。
+# 单独使用本文件作为数据图，不能先与 example.ttl 合并。
+@prefix ex:   <https://example.org/qh/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+ex:Station a rdfs:Class .
+ex:Section a rdfs:Class .
+ex:Counter rdfs:subClassOf ex:Station .
+ex:WeatherStation rdfs:subClassOf ex:Station .
+
+ex:D01 a ex:Counter ;
+    ex:onSection ex:W01 .
+ex:W01 a ex:WeatherStation .
+
+ex:S01 a ex:Section .
+ex:S02 a ex:Section ;
+    ex:direction "向下" .
+
+ex:TollStation rdfs:subClassOf ex:Station .
+ex:T01 a ex:TollStation .
